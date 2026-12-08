@@ -443,7 +443,7 @@ TR = Max((High - Low), (High - Previous Closing), (Previous Closing - Low))
 ATR = MA TR
 ```
 
-By default, SMA is used as the MA.
+By default, Wilder's smoothing \(RMA\) is used as the MA, as in Wilder's original definition.
 
 Example:
 

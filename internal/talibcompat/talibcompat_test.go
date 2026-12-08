@@ -237,13 +237,8 @@ var testCases = []testCase{
 	{name: "AccelerationBands", columns: []string{"ACC_UP", "ACC_MID", "ACC_LOW"}, compute: func(b *bars) []<-chan float64 {
 		return outs(volatility.NewAccelerationBands[float64]().Compute(in(b.high), in(b.low), in(b.close)))
 	}},
-	{name: "Atr", columns: []string{"ATR"}, skip: "https://github.com/cinar/indicator/issues/526", compute: func(b *bars) []<-chan float64 {
+	{name: "Atr", columns: []string{"ATR"}, compute: func(b *bars) []<-chan float64 {
 		return outs(volatility.NewAtr[float64]().Compute(in(b.high), in(b.low), in(b.close)))
-	}},
-	// Wilder's ATR through the existing extension point (#526).
-	{name: "AtrWithRma", columns: []string{"ATR"}, compute: func(b *bars) []<-chan float64 {
-		atr := volatility.NewAtrWithMa(trend.NewRmaWithPeriod[float64](volatility.DefaultAtrPeriod))
-		return outs(atr.Compute(in(b.high), in(b.low), in(b.close)))
 	}},
 	// BollingerBandWidth returns a ratio (#533).
 	{name: "BollingerBandWidth", columns: []string{"BBW"}, scale: 100, compute: func(b *bars) []<-chan float64 {
@@ -252,7 +247,7 @@ var testCases = []testCase{
 	{name: "BollingerBands", columns: []string{"BB_UP", "BB_MID", "BB_LOW"}, compute: func(b *bars) []<-chan float64 {
 		return outs(volatility.NewBollingerBands[float64]().Compute(in(b.close)))
 	}},
-	{name: "ChandelierExit", columns: []string{"CE_LONG", "CE_SHORT"}, skip: "https://github.com/cinar/indicator/issues/526", compute: func(b *bars) []<-chan float64 {
+	{name: "ChandelierExit", columns: []string{"CE_LONG", "CE_SHORT"}, compute: func(b *bars) []<-chan float64 {
 		return outs(volatility.NewChandelierExit[float64]().Compute(in(b.high), in(b.low), in(b.close)))
 	}},
 	{name: "Chop", columns: []string{"CHOP"}, compute: func(b *bars) []<-chan float64 {
