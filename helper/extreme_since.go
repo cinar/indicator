@@ -48,12 +48,7 @@ func extremeSinceWithContext[T Number](ctx context.Context, c <-chan T, w int, b
 			h[t%w] = n
 			oldest := max(t-w+1, 0)
 
-			switch {
-			case n != n: // NaN
-				if best < oldest {
-					best = -1
-				}
-			case best < oldest:
+			if best < oldest {
 				// The extreme left the window. Scan it from the newest value
 				// to the oldest, so that on ties the newest one is kept.
 				best = -1
@@ -63,7 +58,7 @@ func extremeSinceWithContext[T Number](ctx context.Context, c <-chan T, w int, b
 						best = k
 					}
 				}
-			case !better(h[best%w], n):
+			} else if n == n && !better(h[best%w], n) {
 				best = t
 			}
 

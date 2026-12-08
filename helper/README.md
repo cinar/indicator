@@ -1768,7 +1768,7 @@ Window wraps WindowWithContext for backwards compatibility.
 Deprecated: Use WindowWithContext instead.
 
 <a name="WindowWithContext"></a>
-## func [WindowWithContext](<https://github.com/cinar/indicator/blob/master/helper/window.go#L40>)
+## func [WindowWithContext](<https://github.com/cinar/indicator/blob/master/helper/window.go#L39>)
 
 ```go
 func WindowWithContext[T any](ctx context.Context, c <-chan T, f func([]T, int) T, w int) <-chan T
@@ -1781,7 +1781,7 @@ The aggregation function f receives \(s, i\), where s is the current window's ba
 A custom f that cares about temporal order must use i, not raw position:
 
 - Oldest\-to\-newest: the k\-th oldest element \(0\-based\) is s\[\(i\+k\)%len\(s\)\]. Equivalently, s rotated left by i is the chronological sequence.
-- Newest\-to\-oldest: use the SlicesReverse\(s, i, ...\) helper, which starts just before i \(the newest element\) and walks backward, wrapping around, stopping at i \(the oldest element\). See max\_since.go and min\_since.go for a worked example.
+- Newest\-to\-oldest: use the SlicesReverse\(s, i, ...\) helper, which starts just before i \(the newest element\) and walks backward, wrapping around, stopping at i \(the oldest element\).
 - While the window is still filling \(len\(s\) \< w\), i is always 0 and s has not wrapped yet, so it is already in chronological order as\-is.
 
 Order\-independent aggregations \(e.g. min/max of the set, as in highest.go and lowest.go\) can safely ignore i, since any permutation of the same values yields the same result.

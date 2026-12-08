@@ -49,6 +49,29 @@ func TestMaxSinceNaN(t *testing.T) {
 	actual := ChanToSlice(MaxSince(input, 3))
 	expected := []float64{0, 1, 0, 1, 2, nan, 0}
 
+	if len(actual) != len(expected) {
+		t.Fatalf("len %d actual %v expected %v", len(actual), actual, expected)
+	}
+
+	for i := range expected {
+		if math.IsNaN(expected[i]) != math.IsNaN(actual[i]) ||
+			(!math.IsNaN(expected[i]) && actual[i] != expected[i]) {
+			t.Fatalf("index %d actual %v expected %v", i, actual, expected)
+		}
+	}
+}
+
+func TestMaxSinceNaNOnExpiry(t *testing.T) {
+	// The 10 leaves the window on a NaN bar, while 5 and 3 remain.
+	nan := math.NaN()
+	input := SliceToChan([]float64{10, 5, 3, nan, nan, nan})
+	actual := ChanToSlice(MaxSince(input, 3))
+	expected := []float64{0, 1, 2, 2, 2, nan}
+
+	if len(actual) != len(expected) {
+		t.Fatalf("len %d actual %v expected %v", len(actual), actual, expected)
+	}
+
 	for i := range expected {
 		if math.IsNaN(expected[i]) != math.IsNaN(actual[i]) ||
 			(!math.IsNaN(expected[i]) && actual[i] != expected[i]) {

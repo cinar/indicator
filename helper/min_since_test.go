@@ -41,12 +41,11 @@ func TestMinSinceFromStart(t *testing.T) {
 func TestMinSinceNaN(t *testing.T) {
 	nan := math.NaN()
 	input := SliceToChan([]float64{3, nan, 2, 4})
-	actual := ChanToSlice(MinSince(input, 3))
-	expected := []float64{0, 1, 0, 1}
+	actual := MinSince(input, 3)
+	expected := SliceToChan([]float64{0, 1, 0, 1})
 
-	err := CheckEquals(SliceToChan(actual), SliceToChan(expected))
+	err := CheckEquals(actual, expected)
 	if err != nil {
 		t.Fatal(err)
 	}
-
 }
