@@ -1102,7 +1102,7 @@ func MapWithPreviousWithContext[F, T any](ctx context.Context, c <-chan F, f fun
 MapWithPreviousWithContext applies a transformation function to each element in an input channel, creating a new channel with the transformed values, supporting context cancellation.
 
 <a name="MaxSince"></a>
-## func [MaxSince](<https://github.com/cinar/indicator/blob/master/helper/max_since.go#L37>)
+## func [MaxSince](<https://github.com/cinar/indicator/blob/master/helper/max_since.go#L21>)
 
 ```go
 func MaxSince[T Number](c <-chan T, w int) <-chan T
@@ -1113,13 +1113,13 @@ MaxSince wraps MaxSinceWithContext for backwards compatibility.
 Deprecated: Use MaxSinceWithContext instead.
 
 <a name="MaxSinceWithContext"></a>
-## func [MaxSinceWithContext](<https://github.com/cinar/indicator/blob/master/helper/max_since.go#L15>)
+## func [MaxSinceWithContext](<https://github.com/cinar/indicator/blob/master/helper/max_since.go#L14>)
 
 ```go
 func MaxSinceWithContext[T Number](ctx context.Context, c <-chan T, w int) <-chan T
 ```
 
-MaxSinceWithContext returns a channel of T indicating since when \(number of previous values\) the respective value was the maximum within the window of size w.
+MaxSinceWithContext returns a channel of T indicating since when \(number of previous values\) the maximum within the window of size w was seen. When the maximum occurs more than once, the most recent one counts. NaN values are ignored, and a window of only NaN values yields NaN.
 
 <a name="Mean"></a>
 ## func [Mean](<https://github.com/cinar/indicator/blob/master/helper/mean.go#L13>)
@@ -1138,7 +1138,7 @@ fmt.Println(n) // 2.5
 ```
 
 <a name="MinSince"></a>
-## func [MinSince](<https://github.com/cinar/indicator/blob/master/helper/min_since.go#L36>)
+## func [MinSince](<https://github.com/cinar/indicator/blob/master/helper/min_since.go#L21>)
 
 ```go
 func MinSince[T Number](c <-chan T, w int) <-chan T
@@ -1155,7 +1155,7 @@ Deprecated: Use MinSinceWithContext instead.
 func MinSinceWithContext[T Number](ctx context.Context, c <-chan T, w int) <-chan T
 ```
 
-MinSinceWithContext returns a channel of T indicating since when \(number of previous values\) the respective value was the minimum.
+MinSinceWithContext returns a channel of T indicating since when \(number of previous values\) the minimum within the window of size w was seen. When the minimum occurs more than once, the most recent one counts. NaN values are ignored, and a window of only NaN values yields NaN.
 
 <a name="Multiply"></a>
 ## func [Multiply](<https://github.com/cinar/indicator/blob/master/helper/multiply.go#L33>)
@@ -1768,7 +1768,7 @@ Window wraps WindowWithContext for backwards compatibility.
 Deprecated: Use WindowWithContext instead.
 
 <a name="WindowWithContext"></a>
-## func [WindowWithContext](<https://github.com/cinar/indicator/blob/master/helper/window.go#L40>)
+## func [WindowWithContext](<https://github.com/cinar/indicator/blob/master/helper/window.go#L39>)
 
 ```go
 func WindowWithContext[T any](ctx context.Context, c <-chan T, f func([]T, int) T, w int) <-chan T
@@ -1781,7 +1781,7 @@ The aggregation function f receives \(s, i\), where s is the current window's ba
 A custom f that cares about temporal order must use i, not raw position:
 
 - Oldest\-to\-newest: the k\-th oldest element \(0\-based\) is s\[\(i\+k\)%len\(s\)\]. Equivalently, s rotated left by i is the chronological sequence.
-- Newest\-to\-oldest: use the SlicesReverse\(s, i, ...\) helper, which starts just before i \(the newest element\) and walks backward, wrapping around, stopping at i \(the oldest element\). See max\_since.go and min\_since.go for a worked example.
+- Newest\-to\-oldest: use the SlicesReverse\(s, i, ...\) helper, which starts just before i \(the newest element\) and walks backward, wrapping around, stopping at i \(the oldest element\).
 - While the window is still filling \(len\(s\) \< w\), i is always 0 and s has not wrapped yet, so it is already in chronological order as\-is.
 
 Order\-independent aggregations \(e.g. min/max of the set, as in highest.go and lowest.go\) can safely ignore i, since any permutation of the same values yields the same result.

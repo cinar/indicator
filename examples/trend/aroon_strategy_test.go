@@ -35,6 +35,33 @@ func TestAroonStrategy(t *testing.T) {
 	}
 }
 
+func TestAroonStrategyHold(t *testing.T) {
+	snapshots := helper.SliceToChan([]*asset.Snapshot{
+		{High: 10, Low: 5},
+		{High: 12, Low: 4},
+		{High: 11, Low: 6},
+		{High: 13, Low: 7},
+		{High: 10, Low: 3},
+	})
+	expected := helper.SliceToChan([]strategy.Action{
+		strategy.Hold,
+		strategy.Hold,
+		strategy.Hold,
+		strategy.Buy,
+		strategy.Sell,
+	})
+
+	aroon := trend.NewAroonStrategy()
+	aroon.Aroon.Period = 2
+
+	actual := aroon.Compute(snapshots)
+
+	err := helper.CheckEquals(actual, expected)
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestAroonStrategyReport(t *testing.T) {
 	snapshots, err := helper.ReadFromCsvFile[asset.Snapshot]("testdata/brk-b.csv")
 	if err != nil {

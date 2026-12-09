@@ -29,8 +29,7 @@ func Window[T any](c <-chan T, f func([]T, int) T, w int) <-chan T {
 //     Equivalently, s rotated left by i is the chronological sequence.
 //   - Newest-to-oldest: use the SlicesReverse(s, i, ...) helper, which starts
 //     just before i (the newest element) and walks backward, wrapping around,
-//     stopping at i (the oldest element). See max_since.go and min_since.go
-//     for a worked example.
+//     stopping at i (the oldest element).
 //   - While the window is still filling (len(s) < w), i is always 0 and s has
 //     not wrapped yet, so it is already in chronological order as-is.
 //
