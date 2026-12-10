@@ -59,6 +59,13 @@ The information provided on this project is strictly for informational purposes 
   - [func \(b \*BollingerBands\[T\]\) ComputeWithContext\(ctx context.Context, c \<\-chan T\) \(\<\-chan T, \<\-chan T, \<\-chan T\)](<#BollingerBands[T].ComputeWithContext>)
   - [func \(b \*BollingerBands\[T\]\) IdlePeriod\(\) int](<#BollingerBands[T].IdlePeriod>)
   - [func \(b \*BollingerBands\[T\]\) String\(\) string](<#BollingerBands[T].String>)
+- [type ChandeKrollStop](<#ChandeKrollStop>)
+  - [func NewChandeKrollStop\[T helper.Float\]\(\) \*ChandeKrollStop\[T\]](<#NewChandeKrollStop>)
+  - [func NewChandeKrollStopWithParameters\[T helper.Float\]\(period int, multiplier T, stopPeriod int\) \*ChandeKrollStop\[T\]](<#NewChandeKrollStopWithParameters>)
+  - [func \(c \*ChandeKrollStop\[T\]\) Compute\(highs, lows, closings \<\-chan T\) \(\<\-chan T, \<\-chan T\)](<#ChandeKrollStop[T].Compute>)
+  - [func \(c \*ChandeKrollStop\[T\]\) ComputeWithContext\(ctx context.Context, highs, lows, closings \<\-chan T\) \(\<\-chan T, \<\-chan T\)](<#ChandeKrollStop[T].ComputeWithContext>)
+  - [func \(c \*ChandeKrollStop\[T\]\) IdlePeriod\(\) int](<#ChandeKrollStop[T].IdlePeriod>)
+  - [func \(c \*ChandeKrollStop\[T\]\) String\(\) string](<#ChandeKrollStop[T].String>)
 - [type ChandelierExit](<#ChandelierExit>)
   - [func NewChandelierExit\[T helper.Float\]\(\) \*ChandelierExit\[T\]](<#NewChandelierExit>)
   - [func \(c \*ChandelierExit\[T\]\) Compute\(highs, lows, closings \<\-chan T\) \(\<\-chan T, \<\-chan T\)](<#ChandelierExit[T].Compute>)
@@ -167,6 +174,21 @@ const (
 
     // DefaultBollingerBandsMultiplier is the default standard deviation multiplier for the Bollinger Bands.
     DefaultBollingerBandsMultiplier = 2
+)
+```
+
+<a name="DefaultChandeKrollStopPeriod"></a>
+
+```go
+const (
+    // DefaultChandeKrollStopPeriod is the default period (p) for the highest high, lowest low, and ATR.
+    DefaultChandeKrollStopPeriod = 10
+
+    // DefaultChandeKrollStopMultiplier is the default ATR multiplier (x).
+    DefaultChandeKrollStopMultiplier = 3
+
+    // DefaultChandeKrollStopStopPeriod is the default period (q) used to smooth the preliminary stops.
+    DefaultChandeKrollStopStopPeriod = 20
 )
 ```
 
@@ -681,6 +703,96 @@ func (b *BollingerBands[T]) String() string
 ```
 
 String is the string representation of the Bollinger Bands.
+
+<a name="ChandeKrollStop"></a>
+## type [ChandeKrollStop](<https://github.com/cinar/indicator/blob/master/volatility/chande_kroll_stop.go#L45-L54>)
+
+ChandeKrollStop represents the configuration parameters for calculating the Chande Kroll Stop. It is a trailing stop indicator, introduced by Tushar Chande and Stanley Kroll in "The New Technical Trader", that adapts to market volatility using the ATR and rolling extremes. It is calculated in two passes. The first pass creates the preliminary stops from the highest high and the lowest low over p periods, offset by x times the ATR over the same p periods. The second pass smooths the preliminary stops with their rolling extremes over q periods.
+
+```
+Preliminary High Stop = Highest High(p) - x * ATR(p)
+Preliminary Low Stop = Lowest Low(p) + x * ATR(p)
+Stop Long = Highest(Preliminary High Stop, q)
+Stop Short = Lowest(Preliminary Low Stop, q)
+```
+
+The defaults are the ones from the book \(p=10, x=3, q=20\), and the ATR uses SMA as its moving average, as in the Atr indicator.
+
+Example:
+
+```
+cks := volatility.NewChandeKrollStop[float64]()
+stopLong, stopShort := cks.Compute(highs, lows, closings)
+```
+
+```go
+type ChandeKrollStop[T helper.Float] struct {
+    // Period is the period (p) for the highest high, lowest low, and ATR.
+    Period int
+
+    // Multiplier is the ATR multiplier (x).
+    Multiplier T
+
+    // StopPeriod is the period (q) used to smooth the preliminary stops.
+    StopPeriod int
+}
+```
+
+<a name="NewChandeKrollStop"></a>
+### func [NewChandeKrollStop](<https://github.com/cinar/indicator/blob/master/volatility/chande_kroll_stop.go#L57>)
+
+```go
+func NewChandeKrollStop[T helper.Float]() *ChandeKrollStop[T]
+```
+
+NewChandeKrollStop function initializes a new Chande Kroll Stop instance with the default parameters.
+
+<a name="NewChandeKrollStopWithParameters"></a>
+### func [NewChandeKrollStopWithParameters](<https://github.com/cinar/indicator/blob/master/volatility/chande_kroll_stop.go#L67>)
+
+```go
+func NewChandeKrollStopWithParameters[T helper.Float](period int, multiplier T, stopPeriod int) *ChandeKrollStop[T]
+```
+
+NewChandeKrollStopWithParameters function initializes a new Chande Kroll Stop instance with the given period \(p\), ATR multiplier \(x\), and stop period \(q\).
+
+<a name="ChandeKrollStop[T].Compute"></a>
+### func \(\*ChandeKrollStop\[T\]\) [Compute](<https://github.com/cinar/indicator/blob/master/volatility/chande_kroll_stop.go#L125>)
+
+```go
+func (c *ChandeKrollStop[T]) Compute(highs, lows, closings <-chan T) (<-chan T, <-chan T)
+```
+
+Compute wraps ComputeWithContext for backwards compatibility.
+
+Deprecated: Use ComputeWithContext instead.
+
+<a name="ChandeKrollStop[T].ComputeWithContext"></a>
+### func \(\*ChandeKrollStop\[T\]\) [ComputeWithContext](<https://github.com/cinar/indicator/blob/master/volatility/chande_kroll_stop.go#L77>)
+
+```go
+func (c *ChandeKrollStop[T]) ComputeWithContext(ctx context.Context, highs, lows, closings <-chan T) (<-chan T, <-chan T)
+```
+
+ComputeWithContext function takes channels of highs, lows, and closings, and computes the Chande Kroll Stop long and short stops, supporting context cancellation.
+
+<a name="ChandeKrollStop[T].IdlePeriod"></a>
+### func \(\*ChandeKrollStop\[T\]\) [IdlePeriod](<https://github.com/cinar/indicator/blob/master/volatility/chande_kroll_stop.go#L112>)
+
+```go
+func (c *ChandeKrollStop[T]) IdlePeriod() int
+```
+
+IdlePeriod is the initial period that Chande Kroll Stop won't yield any results.
+
+<a name="ChandeKrollStop[T].String"></a>
+### func \(\*ChandeKrollStop\[T\]\) [String](<https://github.com/cinar/indicator/blob/master/volatility/chande_kroll_stop.go#L118>)
+
+```go
+func (c *ChandeKrollStop[T]) String() string
+```
+
+String is the string representation of the Chande Kroll Stop.
 
 <a name="ChandelierExit"></a>
 ## type [ChandelierExit](<https://github.com/cinar/indicator/blob/master/volatility/chandelier_exit.go#L33-L39>)
