@@ -2644,13 +2644,15 @@ func (r *Roc[T]) String() string
 String is the string representation of the ROC.
 
 <a name="Slope"></a>
-## type [Slope](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L26-L29>)
+## type [Slope](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L31-L34>)
 
 Slope represents the configuration parameters for calculating the Rate of Change Slope indicator.
 
 ```
 Slope = (Current Price - Price n periods ago) / n
 ```
+
+It is the endpoint slope: the two\-point slope between the first and the last value of the window, so it uses n \+ 1 values. It is not a least\-squares regression slope, and its values differ from TA\-Lib's LINEARREG\_SLOPE. For the least\-squares slope over n values, see Mls.
 
 Refactored to utilize composition of helper.Change and helper.DivideBy.
 
@@ -2662,7 +2664,7 @@ type Slope[T helper.Float] struct {
 ```
 
 <a name="NewSlope"></a>
-### func [NewSlope](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L32>)
+### func [NewSlope](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L37>)
 
 ```go
 func NewSlope[T helper.Float]() *Slope[T]
@@ -2671,7 +2673,7 @@ func NewSlope[T helper.Float]() *Slope[T]
 NewSlope function initializes a new Slope instance with the default parameters.
 
 <a name="NewSlopeWithPeriod"></a>
-### func [NewSlopeWithPeriod](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L37>)
+### func [NewSlopeWithPeriod](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L42>)
 
 ```go
 func NewSlopeWithPeriod[T helper.Float](period int) *Slope[T]
@@ -2680,7 +2682,7 @@ func NewSlopeWithPeriod[T helper.Float](period int) *Slope[T]
 NewSlopeWithPeriod function initializes a new Slope instance with the given parameters.
 
 <a name="Slope[T].Compute"></a>
-### func \(\*Slope\[T\]\) [Compute](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L65>)
+### func \(\*Slope\[T\]\) [Compute](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L70>)
 
 ```go
 func (s *Slope[T]) Compute(values <-chan T) <-chan T
@@ -2691,7 +2693,7 @@ Compute wraps ComputeWithContext for backwards compatibility.
 Deprecated: Use ComputeWithContext instead.
 
 <a name="Slope[T].ComputeWithContext"></a>
-### func \(\*Slope\[T\]\) [ComputeWithContext](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L48>)
+### func \(\*Slope\[T\]\) [ComputeWithContext](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L53>)
 
 ```go
 func (s *Slope[T]) ComputeWithContext(ctx context.Context, values <-chan T) <-chan T
@@ -2700,7 +2702,7 @@ func (s *Slope[T]) ComputeWithContext(ctx context.Context, values <-chan T) <-ch
 ComputeWithContext function takes a channel of numbers and computes the Slope.
 
 <a name="Slope[T].IdlePeriod"></a>
-### func \(\*Slope\[T\]\) [IdlePeriod](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L53>)
+### func \(\*Slope\[T\]\) [IdlePeriod](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L58>)
 
 ```go
 func (s *Slope[T]) IdlePeriod() int
@@ -2709,7 +2711,7 @@ func (s *Slope[T]) IdlePeriod() int
 IdlePeriod is the initial period that Slope won't yield any results.
 
 <a name="Slope[T].String"></a>
-### func \(\*Slope\[T\]\) [String](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L58>)
+### func \(\*Slope\[T\]\) [String](<https://github.com/cinar/indicator/blob/master/trend/slope.go#L63>)
 
 ```go
 func (s *Slope[T]) String() string
