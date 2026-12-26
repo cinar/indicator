@@ -128,6 +128,7 @@ The following list of indicators are currently supported by this package:
 -	[Average True Range (ATR)](volatility/README.md#Atr)
 -	[Bollinger Band Width](volatility/README.md#BollingerBandWidth)
 -	[Bollinger Bands](volatility/README.md#BollingerBands)
+-	[Chande Kroll Stop](volatility/README.md#ChandeKrollStop)
 -	[Chandelier Exit](volatility/README.md#ChandelierExit)
 -	[Choppiness Index (CHOP)](volatility/README.md#Chop)
 -	[Donchian Channel (DC)](volatility/README.md#DonchianChannel)
