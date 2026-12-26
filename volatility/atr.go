@@ -24,7 +24,7 @@ const (
 //	TR = Max((High - Low), (High - Previous Closing), (Previous Closing - Low))
 //	ATR = MA TR
 //
-// By default, SMA is used as the MA.
+// By default, Wilder's smoothing (RMA) is used as the MA, as in Wilder's original definition.
 //
 // Example:
 //
@@ -42,7 +42,7 @@ func NewAtr[T helper.Float]() *Atr[T] {
 
 // NewAtrWithPeriod function initializes a new ATR instance with the given period.
 func NewAtrWithPeriod[T helper.Float](period int) *Atr[T] {
-	return NewAtrWithMa(trend.NewSmaWithPeriod[T](period))
+	return NewAtrWithMa(trend.NewRmaWithPeriod[T](period))
 }
 
 // NewAtrWithMa function initializes a new ATR instance with the given moving average instance.

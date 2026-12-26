@@ -43,7 +43,7 @@ func TestAtr(t *testing.T) {
 }
 
 func TestAtrString(t *testing.T) {
-	expected := "ATR(SMA(14))"
+	expected := "ATR(RMA(14))"
 	actual := volatility.NewAtr[float64]().String()
 
 	if actual != expected {
