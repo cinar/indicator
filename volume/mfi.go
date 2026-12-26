@@ -67,23 +67,17 @@ func (m *Mfi[T]) ComputeWithContext(ctx context.Context, highs, lows, closings, 
 		2,
 	)
 
-	// Money Ratio = Positive Money Flow / Negative Money Flow
-	moneyRatio := helper.DivideWithContext(ctx, m.Sum.ComputeWithContext(ctx, helper.KeepPositivesWithContext(ctx, moneyFlowSplice[0])),
+	// Money Flow Index = 100 * Positive Money Flow / (Positive Money Flow + Negative Money Flow),
+	// which equals 100 - (100 / (1 + Money Ratio)). With no money flow at all, the neutral value is 50.
+	return helper.OperateWithContext(ctx,
+		m.Sum.ComputeWithContext(ctx, helper.KeepPositivesWithContext(ctx, moneyFlowSplice[0])),
 		m.Sum.ComputeWithContext(ctx, helper.MultiplyByWithContext(ctx, helper.KeepNegativesWithContext(ctx, moneyFlowSplice[1]),
 			-1,
 		),
 		),
-	)
-
-	// Money Flow Index = 100 - (100 / (1 + Money Ratio))
-	return helper.IncrementByWithContext(ctx, helper.MultiplyByWithContext(ctx, helper.PowWithContext(ctx, helper.IncrementByWithContext(ctx, moneyRatio,
-		1,
-	),
-		-1,
-	),
-		-100,
-	),
-		100,
+		func(positive, negative T) T {
+			return helper.SafeDivide(positive, positive+negative, T(0.5)) * 100
+		},
 	)
 }
 

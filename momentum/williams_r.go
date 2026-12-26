@@ -67,11 +67,10 @@ func (w *WilliamsR[T]) ComputeWithContext(ctx context.Context, highs, lows, clos
 
 	closings = helper.SkipWithContext(ctx, closings, max(maxIdlePeriod, minIdlePeriod))
 
-	return helper.MultiplyByWithContext(ctx, helper.DivideWithContext(ctx, helper.SubtractWithContext(ctx, highestSplice[0], closings),
-		helper.SubtractWithContext(ctx, highestSplice[1], lowest),
-	),
-		-100,
-	)
+	return helper.Operate4WithContext(ctx, highestSplice[0], closings, highestSplice[1], lowest, func(high, closing, high2, low T) T {
+		// A flat window has no range, so fall back to the neutral midpoint of -50.
+		return helper.SafeDivide(high-closing, high2-low, T(0.5)) * -100
+	})
 }
 
 // IdlePeriod is the initial period that Williams R won't yield any results.
