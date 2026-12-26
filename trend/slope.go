@@ -22,6 +22,11 @@ const (
 //
 //	Slope = (Current Price - Price n periods ago) / n
 //
+// It is the endpoint slope: the two-point slope between the first and the
+// last value of the window, so it uses n + 1 values. It is not a
+// least-squares regression slope, and its values differ from TA-Lib's
+// LINEARREG_SLOPE. For the least-squares slope over n values, see Mls.
+//
 // Refactored to utilize composition of helper.Change and helper.DivideBy.
 type Slope[T helper.Float] struct {
 	// Time period.
