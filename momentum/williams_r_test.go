@@ -76,3 +76,23 @@ func TestWilliamsRString(t *testing.T) {
 		t.Fatalf("actual %v expected %v", actual, expected)
 	}
 }
+
+func TestWilliamsRFlatBars(t *testing.T) {
+	flat := make([]float64, 20)
+	for i := range flat {
+		flat[i] = 100
+	}
+
+	wr := momentum.NewWilliamsR[float64]()
+	actual := helper.ChanToSlice(wr.Compute(helper.SliceToChan(flat), helper.SliceToChan(flat), helper.SliceToChan(flat)))
+
+	if len(actual) != len(flat)-wr.IdlePeriod() {
+		t.Fatalf("actual length %v expected %v", len(actual), len(flat)-wr.IdlePeriod())
+	}
+
+	for _, v := range actual {
+		if v != -50 {
+			t.Fatalf("actual %v expected %v", v, -50.0)
+		}
+	}
+}

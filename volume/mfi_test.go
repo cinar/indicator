@@ -50,3 +50,38 @@ func TestMfiString(t *testing.T) {
 		t.Fatalf("actual %v expected %v", actual, expected)
 	}
 }
+
+func TestMfiNoMoneyFlow(t *testing.T) {
+	size := 30
+	prices := make([]float64, size)
+	moving := make([]float64, size)
+	zeros := make([]float64, size)
+	for i := range prices {
+		prices[i] = 100
+		moving[i] = 100 + float64(i%5)
+	}
+
+	ones := make([]float64, size)
+	for i := range ones {
+		ones[i] = 1000
+	}
+
+	mfi := volume.NewMfi[float64]()
+
+	// Flat price, so no positive or negative flow.
+	flat := helper.ChanToSlice(mfi.Compute(helper.SliceToChan(prices), helper.SliceToChan(prices), helper.SliceToChan(prices), helper.SliceToChan(ones)))
+	// Moving price, but zero volume.
+	noVolume := helper.ChanToSlice(mfi.Compute(helper.SliceToChan(moving), helper.SliceToChan(moving), helper.SliceToChan(moving), helper.SliceToChan(zeros)))
+
+	for _, actual := range [][]float64{flat, noVolume} {
+		if len(actual) == 0 {
+			t.Fatal("no values")
+		}
+
+		for _, v := range actual {
+			if v != 50 {
+				t.Fatalf("actual %v expected %v", v, 50.0)
+			}
+		}
+	}
+}
