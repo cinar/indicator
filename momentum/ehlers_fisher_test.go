@@ -210,6 +210,42 @@ func TestEhlersFisherRecursionIsApplied(t *testing.T) {
 	}
 }
 
+// TestEhlersFisherFlatWindow checks a series whose price doesn't move for
+// longer than the period, against TA-Lib 0.8.4 FISHER(high, low, 5). The
+// values after the flat stretch depend on the ones in it.
+func TestEhlersFisherFlatWindow(t *testing.T) {
+	highs := []float64{10, 12, 11, 13, 15, 14, 14, 14, 14, 14, 14, 14, 16, 18, 17, 19}
+	lows := []float64{8, 10, 9, 11, 13, 12, 12, 12, 12, 12, 12, 12, 14, 16, 15, 17}
+
+	expected := []float64{
+		0.342828254415,
+		0.578622766601,
+		0.741488557579,
+		0.662630853353,
+		0.190586799788,
+		0.001347360524,
+		-0.062168232367,
+		-0.073157668971,
+		0.274950050176,
+		0.730718472097,
+		0.943881146387,
+		1.300061043024,
+	}
+
+	ehlersFisher := momentum.NewEhlersFisherWithPeriod[float64](5)
+	actual := helper.ChanToSlice(ehlersFisher.Compute(helper.SliceToChan(highs), helper.SliceToChan(lows)))
+
+	if len(actual) != len(expected) {
+		t.Fatalf("expected %d values, got %d", len(expected), len(actual))
+	}
+
+	for i := range expected {
+		if math.IsNaN(actual[i]) || math.Abs(actual[i]-expected[i]) > 1e-9 {
+			t.Fatalf("value %d: expected %v, got %v", i, expected[i], actual[i])
+		}
+	}
+}
+
 func TestEhlersFisherString(t *testing.T) {
 	ehlersFisher := momentum.NewEhlersFisher[float64]()
 	expected := "EhlersFisher(10)"

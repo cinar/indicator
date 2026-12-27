@@ -83,8 +83,11 @@ func (f *Fisher[T]) ComputeWithContext(ctx context.Context, closings <-chan T) <
 	// Compute: close - min
 	closeMinusMin := helper.SubtractWithContext(ctx, alignedClosings, minSplice[1])
 
-	// Compute: normalized = (close - min) / (max - min)
-	normalized := helper.DivideWithContext(ctx, closeMinusMin, rangeValues)
+	// Compute: normalized = (close - min) / (max - min). A flat window has
+	// no range, so the close counts as the middle of it.
+	normalized := helper.OperateWithContext(ctx, closeMinusMin, rangeValues, func(diff, rng T) T {
+		return helper.SafeDivide(diff, rng, T(0.5))
+	})
 
 	// Compute: x = 2 * normalized - 1
 	x := helper.MapWithContext(ctx, normalized, func(v T) T {

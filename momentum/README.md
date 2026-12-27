@@ -772,7 +772,7 @@ func NewEhlersFisherWithPeriod[T helper.Float](period int) *EhlersFisher[T]
 NewEhlersFisherWithPeriod function initializes a new Ehlers Fisher Transform instance with the given period.
 
 <a name="EhlersFisher[T].Compute"></a>
-### func \(\*EhlersFisher\[T\]\) [Compute](<https://github.com/cinar/indicator/blob/master/momentum/ehlers_fisher.go#L164>)
+### func \(\*EhlersFisher\[T\]\) [Compute](<https://github.com/cinar/indicator/blob/master/momentum/ehlers_fisher.go#L167>)
 
 ```go
 func (e *EhlersFisher[T]) Compute(highs, lows <-chan T) <-chan T
@@ -792,7 +792,7 @@ func (e *EhlersFisher[T]) ComputeWithContext(ctx context.Context, highs, lows <-
 ComputeWithContext function takes channels of high and low numbers and computes the Ehlers Fisher Transform.
 
 <a name="EhlersFisher[T].IdlePeriod"></a>
-### func \(\*EhlersFisher\[T\]\) [IdlePeriod](<https://github.com/cinar/indicator/blob/master/momentum/ehlers_fisher.go#L149>)
+### func \(\*EhlersFisher\[T\]\) [IdlePeriod](<https://github.com/cinar/indicator/blob/master/momentum/ehlers_fisher.go#L152>)
 
 ```go
 func (e *EhlersFisher[T]) IdlePeriod() int
@@ -801,7 +801,7 @@ func (e *EhlersFisher[T]) IdlePeriod() int
 IdlePeriod is the initial period that Ehlers Fisher Transform won't yield any results.
 
 <a name="EhlersFisher[T].String"></a>
-### func \(\*EhlersFisher\[T\]\) [String](<https://github.com/cinar/indicator/blob/master/momentum/ehlers_fisher.go#L157>)
+### func \(\*EhlersFisher\[T\]\) [String](<https://github.com/cinar/indicator/blob/master/momentum/ehlers_fisher.go#L160>)
 
 ```go
 func (e *EhlersFisher[T]) String() string
@@ -933,7 +933,7 @@ func NewFisher[T helper.Float]() *Fisher[T]
 NewFisher function initializes a new Fisher Transform instance.
 
 <a name="Fisher[T].Compute"></a>
-### func \(\*Fisher\[T\]\) [Compute](<https://github.com/cinar/indicator/blob/master/momentum/fisher.go#L125>)
+### func \(\*Fisher\[T\]\) [Compute](<https://github.com/cinar/indicator/blob/master/momentum/fisher.go#L128>)
 
 ```go
 func (f *Fisher[T]) Compute(closings <-chan T) <-chan T
@@ -953,7 +953,7 @@ func (f *Fisher[T]) ComputeWithContext(ctx context.Context, closings <-chan T) <
 ComputeWithContext function takes a channel of numbers and computes the Fisher Transform.
 
 <a name="Fisher[T].IdlePeriod"></a>
-### func \(\*Fisher\[T\]\) [IdlePeriod](<https://github.com/cinar/indicator/blob/master/momentum/fisher.go#L110>)
+### func \(\*Fisher\[T\]\) [IdlePeriod](<https://github.com/cinar/indicator/blob/master/momentum/fisher.go#L113>)
 
 ```go
 func (f *Fisher[T]) IdlePeriod() int
@@ -962,7 +962,7 @@ func (f *Fisher[T]) IdlePeriod() int
 IdlePeriod is the initial period that Fisher Transform won't yield any results.
 
 <a name="Fisher[T].String"></a>
-### func \(\*Fisher\[T\]\) [String](<https://github.com/cinar/indicator/blob/master/momentum/fisher.go#L118>)
+### func \(\*Fisher\[T\]\) [String](<https://github.com/cinar/indicator/blob/master/momentum/fisher.go#L121>)
 
 ```go
 func (f *Fisher[T]) String() string
