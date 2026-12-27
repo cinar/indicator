@@ -12,9 +12,9 @@ import (
 
 	"github.com/cinar/indicator/v2/asset"
 	"github.com/cinar/indicator/v2/backtest"
+	"github.com/cinar/indicator/v2/examples/trend"
 	"github.com/cinar/indicator/v2/helper"
 	"github.com/cinar/indicator/v2/strategy"
-	"github.com/cinar/indicator/v2/examples/trend"
 )
 
 func TestBacktest(t *testing.T) {
@@ -154,5 +154,66 @@ func TestBacktestAssetBeginError(t *testing.T) {
 	err := bt.Run()
 	if err == nil {
 		t.Fatal("expected error from End()")
+	}
+}
+
+func TestBacktestLastDaysUsesEachAssetLastDate(t *testing.T) {
+	repository := asset.NewInMemoryRepository()
+	for name, year := range map[string]int{"A": 2010, "B": 2020} {
+		last := time.Date(year, time.January, 8, 0, 0, 0, 0, time.UTC)
+		snapshots := []*asset.Snapshot{
+			{Date: last.AddDate(0, 0, -4), Close: 10},
+			{Date: last.AddDate(0, 0, -3), Close: 20},
+			{Date: last, Close: 30},
+		}
+		if err := repository.Append(name, helper.SliceToChan(snapshots)); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	report := backtest.NewDataReport()
+	bt := backtest.NewBacktest(repository, report)
+	bt.LastDays = 3
+	if err := bt.Run(); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, name := range []string{"A", "B"} {
+		results := report.Results[name]
+		if len(results) != 1 {
+			t.Fatalf("%s: got %d results, want 1", name, len(results))
+		}
+		if got := len(results[0].Transactions); got != 2 {
+			t.Fatalf("%s: got %d transactions, want only the cutoff date and last date", name, got)
+		}
+	}
+}
+
+type missingSnapshotsRepository struct {
+	asset.Repository
+}
+
+func (missingSnapshotsRepository) LastDate(string) (time.Time, error) {
+	return time.Date(2020, time.January, 8, 0, 0, 0, 0, time.UTC), nil
+}
+
+func TestBacktestSnapshotsUnavailableAfterLastDate(t *testing.T) {
+	// A repository can lose the data between the date lookup and GetSince.
+	repository := missingSnapshotsRepository{asset.NewInMemoryRepository()}
+	if err := repository.Append("empty", helper.SliceToChan([]*asset.Snapshot{})); err != nil {
+		t.Fatal(err)
+	}
+	report := backtest.NewDataReport()
+	bt := backtest.NewBacktest(repository, report)
+	bt.Names = []string{"missing", "empty"}
+
+	if err := bt.Run(); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := report.Results["missing"]; ok {
+		t.Fatal("unexpected result for missing asset")
+	}
+	if results, ok := report.Results["empty"]; !ok || len(results) != 0 {
+		t.Fatal("expected an empty report for an asset with no remaining snapshots")
 	}
 }

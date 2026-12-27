@@ -22,7 +22,6 @@ import (
 	"fmt"
 	"log/slog"
 	"sync"
-	"time"
 
 	"github.com/cinar/indicator/v2/asset"
 	"github.com/cinar/indicator/v2/helper"
@@ -59,7 +58,7 @@ type Backtest struct {
 	// Workers is the number of concurrent workers.
 	Workers int
 
-	// LastDays is the number of days backtest should go back.
+	// LastDays is the number of calendar days to go back from each asset's last snapshot.
 	LastDays int
 
 	// Logger is the slog logger instance.
@@ -143,10 +142,15 @@ func (b *Backtest) withReportLock(fn func() error) error {
 func (b *Backtest) worker(names <-chan string, wg *sync.WaitGroup) {
 	defer wg.Done()
 
-	since := time.Now().AddDate(0, 0, -b.LastDays)
-
 	for name := range names {
 		b.Logger.Info("Backtesting started.", "asset", name)
+		lastDate, err := b.repository.LastDate(name)
+		if err != nil {
+			b.Logger.Error("Unable to retrieve last snapshot date.", "asset", name, "error", err)
+			continue
+		}
+
+		since := lastDate.AddDate(0, 0, -b.LastDays)
 		snapshots, err := b.repository.GetSince(name, since)
 		if err != nil {
 			b.Logger.Error("Unable to retrieve snapshots.", "asset", name, "error", err)
