@@ -94,8 +94,11 @@ func (e *EhlersFisher[T]) ComputeWithContext(ctx context.Context, highs, lows <-
 	// Compute: price - min
 	priceMinusMin := helper.SubtractWithContext(ctx, alignedPrices, minSplice[1])
 
-	// Compute: normalized = (price - min) / (max - min), in [0, 1].
-	normalized := helper.DivideWithContext(ctx, priceMinusMin, rangeValues)
+	// Compute: normalized = (price - min) / (max - min), in [0, 1]. A flat
+	// window has no range, so the price counts as the middle of it.
+	normalized := helper.OperateWithContext(ctx, priceMinusMin, rangeValues, func(diff, rng T) T {
+		return helper.SafeDivide(diff, rng, T(0.5))
+	})
 
 	return e.smoothWithContext(ctx, normalized)
 }

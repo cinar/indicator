@@ -70,6 +70,28 @@ func referenceFisher(closings []float64, period int) []float64 {
 	return out
 }
 
+// TestFisherFlatWindow verifies that Fisher returns 0, the value for a close in
+// the middle of its range, instead of NaN when the whole window is flat.
+func TestFisherFlatWindow(t *testing.T) {
+	fisher := momentum.NewFisher[float64]()
+
+	flat := make([]float64, 2*fisher.Period)
+	for i := range flat {
+		flat[i] = 100
+	}
+
+	out := helper.ChanToSlice(fisher.Compute(helper.SliceToChan(flat)))
+	if len(out) != len(flat)-fisher.IdlePeriod() {
+		t.Fatalf("expected %d values, got %d", len(flat)-fisher.IdlePeriod(), len(out))
+	}
+
+	for i, v := range out {
+		if v != 0 {
+			t.Fatalf("value %d: expected 0, got %v", i, v)
+		}
+	}
+}
+
 func TestFisherValues(t *testing.T) {
 	closings := make([]float64, 400)
 	for i := range closings {
