@@ -91,7 +91,7 @@ func RegisterReportBuilder(name string, builder ReportBuilderFunc)
 RegisterReportBuilder registers the given builder.
 
 <a name="Backtest"></a>
-## type [Backtest](<https://github.com/cinar/indicator/blob/master/backtest/backtest.go#L43-L67>)
+## type [Backtest](<https://github.com/cinar/indicator/blob/master/backtest/backtest.go#L42-L66>)
 
 Backtest function rigorously evaluates the potential performance of the specified strategies applied to a defined set of assets. It generates comprehensive visual representations for each strategy\-asset pairing.
 
@@ -107,7 +107,7 @@ type Backtest struct {
     // Workers is the number of concurrent workers.
     Workers int
 
-    // LastDays is the number of days backtest should go back.
+    // LastDays is the number of calendar days to go back from each asset's last snapshot.
     LastDays int
 
     // Logger is the slog logger instance.
@@ -117,7 +117,7 @@ type Backtest struct {
 ```
 
 <a name="NewBacktest"></a>
-### func [NewBacktest](<https://github.com/cinar/indicator/blob/master/backtest/backtest.go#L70>)
+### func [NewBacktest](<https://github.com/cinar/indicator/blob/master/backtest/backtest.go#L69>)
 
 ```go
 func NewBacktest(repository asset.Repository, report Report) *Backtest
@@ -126,7 +126,7 @@ func NewBacktest(repository asset.Repository, report Report) *Backtest
 NewBacktest function initializes a new backtest instance.
 
 <a name="Backtest.Run"></a>
-### func \(\*Backtest\) [Run](<https://github.com/cinar/indicator/blob/master/backtest/backtest.go#L86>)
+### func \(\*Backtest\) [Run](<https://github.com/cinar/indicator/blob/master/backtest/backtest.go#L85>)
 
 ```go
 func (b *Backtest) Run() error
